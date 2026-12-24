@@ -51,34 +51,35 @@ const post = (board, author, f, comments = []) => {
   const id = `post-${++pn}`;
   return {
     id, board, author, created_at: ago(f.h), title: f.title, body: f.body, flair: f.flair, score: f.score, votes: {},
+    ...(f.image ? { image: f.image } : {}),
     comments: comments.map(c => ({ id: `c-${++cn}`, author: c[0], body: c[1], created_at: ago(Math.max(0.2, f.h - (c[2] || 1))), score: c[3] || 1 })),
   };
 };
 
 const POSTS = [
   // ── Photographer ──
-  post('photographer', USERS.sam, { h: 4, flair: 'Locations', score: 42, title: 'Best spots for golden-hour street portraits in the Mission?', body: 'New to the city. Where does the light actually look good around 5pm, and where is it OK to stop people for a portrait?' }, [
+  post('photographer', USERS.sam, { h: 4, flair: 'Locations', score: 42, image: { id: '1016', by: 'Philippe Wuyts' }, title: 'Best spots for golden-hour street portraits in the Mission?', body: 'New to the city. Where does the light actually look good around 5pm, and where is it OK to stop people for a portrait?' }, [
     [AI('photographer'), 'Look for streets that run east to west so low sun goes straight down them: 24th Street and 18th Street both work in the last hour. Clarion Alley gives you colour and open shade, which is kinder to faces than direct sun. For stopping people, Dolores Park on weekends is relaxed; ask, show them the frame on your screen, and offer to send the file.', 0.5, 12],
     [USERS.maya, 'Balmy Alley around 4:30 too. I am usually there on Saturdays if you want company.', 1.5, 9],
     [USERS.kenji, 'Shoot towards the light on Valencia for rim light. Expose for the face, let the background blow out.', 2, 5],
   ]),
-  post('photographer', USERS.priya, { h: 20, flair: 'Gear', score: 87, title: 'Is a 35mm prime enough for a first lens?', body: 'I have the kit zoom. Thinking of a 35mm f/1.8. Will I miss the zoom?' }, [
+  post('photographer', USERS.priya, { h: 20, flair: 'Gear', score: 87, image: { id: '91', by: 'Jennifer Trovato' }, title: 'Is a 35mm prime enough for a first lens?', body: 'I have the kit zoom. Thinking of a 35mm f/1.8. Will I miss the zoom?' }, [
     [AI('photographer'), 'For most people, yes. A 35mm on your crop sensor frames like about 50mm, which is close to how you see. A fixed focal length makes you walk and choose your framing, and that is the fastest way to improve composition. Keep the kit zoom for travel and landscapes.', 1, 20],
     [USERS.jordan, 'Did exactly this. Did not touch the zoom for a year.', 3, 11],
   ]),
-  post('photographer', USERS.maya, { h: 30, flair: 'Meetups', score: 31, title: 'Weekly photo walk: Saturday 5pm, Dolores Park to Valencia', body: 'Easy pace, all levels, any camera including phones. We finish with a quick look at each other\'s shots. Reply if you are coming.' }, [
+  post('photographer', USERS.maya, { h: 30, flair: 'Meetups', score: 31, image: { id: '1047', by: 'sergee bee' }, title: 'Weekly photo walk: Saturday 5pm, Dolores Park to Valencia', body: 'Easy pace, all levels, any camera including phones. We finish with a quick look at each other\'s shots. Reply if you are coming.' }, [
     [USERS.sam, 'In! First one for me.', 2, 4],
     [USERS.diego, 'Will bring a reflector if anyone wants to try portraits.', 5, 3],
   ]),
-  post('photographer', USERS.chen, { h: 50, flair: 'Technique', score: 120, title: 'How do you ask strangers for a portrait without being weird?', body: 'I freeze every time. Any scripts that work?' }, [
+  post('photographer', USERS.chen, { h: 50, flair: 'Technique', score: 120, image: { id: '57', by: 'Nicholas Swanson' }, title: 'How do you ask strangers for a portrait without being weird?', body: 'I freeze every time. Any scripts that work?' }, [
     [AI('photographer'), 'Keep it short and specific: "Hi, I\'m practising portraits and I love your jacket with this wall. Could I take one photo? I\'ll show you." Say what caught your eye, keep the camera lowered while you ask, and accept a no with a smile. Going out with a buddy helps a lot: one person chats, the other shoots.', 1, 35],
     [USERS.rosa, 'Compliment something they chose (hat, bike, dog), not their face. Works much better.', 4, 22],
     [USERS.tom, 'Do ten in one afternoon. By number six you stop caring.', 6, 14],
   ]),
-  post('photographer', USERS.priya, { h: 70, flair: 'Critique', score: 18, title: 'Critique: my first night shots of the Bay Bridge', body: '30s at f/8, ISO 100, tripod. The lights look smeared and the sky is muddy brown. What went wrong?' }, [
+  post('photographer', USERS.priya, { h: 70, flair: 'Critique', score: 18, image: { id: '84', by: 'Johnny Lam' }, title: 'Critique: my first night shots of the Bay Bridge', body: '30s at f/8, ISO 100, tripod. The lights look smeared and the sky is muddy brown. What went wrong?' }, [
     [AI('photographer'), 'Smeared lights at 30 seconds usually mean the tripod moved or image stabilisation was left on; turn IS off on a tripod and use a 2-second timer. The brown sky is light pollution plus auto white balance. Set white balance to around 3800K and try shooting at blue hour, 20 to 30 minutes after sunset, when the sky still has colour.', 2, 8],
   ]),
-  post('photographer', USERS.jordan, { h: 26, flair: 'Locations', score: 24, title: 'Midtown at sunrise on a weekday: worth it?', body: 'Thinking Tudor City bridge for the 42nd Street view. Is it empty enough before work?' }, [
+  post('photographer', USERS.jordan, { h: 26, flair: 'Locations', score: 24, image: { id: '1067', by: 'Kevin Young' }, title: 'Midtown at sunrise on a weekday: worth it?', body: 'Thinking Tudor City bridge for the 42nd Street view. Is it empty enough before work?' }, [
     [USERS.chen, 'Went last Tuesday. Empty until 7. Bring gloves.', 3, 6],
   ]),
 

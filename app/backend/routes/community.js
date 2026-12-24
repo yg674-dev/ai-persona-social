@@ -128,7 +128,7 @@ function hot(p) {
 }
 function postSummary(p, viewer) {
   return {
-    id: p.id, board: p.board, author: p.author, created_at: p.created_at, title: p.title, flair: p.flair,
+    id: p.id, board: p.board, author: p.author, created_at: p.created_at, title: p.title, flair: p.flair, image: p.image || null,
     snippet: p.body.slice(0, 220), score: postScore(p), my_vote: viewer ? (p.votes?.[viewer] || 0) : 0,
     comment_count: p.comments.length, ai_answered: p.comments.some(c => c.author?.ai), flagged: !!p.flagged,
   };

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://yg674-dev.github.io/ai-persona-chat/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f0f13;
@@ -1394,9 +1394,227 @@
   }
   @media (min-width: 1181px) { #case-toggle { display: none !important; } }
   @media (max-width: 480px) { #case-panel { width: 100%; } .nav-attach { max-width: 100%; } }
+  /* ══ DARKROOM ═══════════════════════════════════════════════════════════════
+     People are warm (paper, safelight). AI is cool (dusk). Prints are the one
+     loud thing; every other surface stays flat and quiet. */
+  :root {
+    --bg: #1C1915; --bg2: #24201B; --bg3: #2F2A23; --border: #3B342B;
+    --text: #F1EADF; --text2: #ADA294;
+    --paper: #EFE8DA; --paper-2: #E4DBC9; --ink: #2A241D; --ink-2: #6B6152;
+    --safe: #F2A541; --safe-ink: #1C1915; --dusk: #8DB3E2; --dusk-soft: rgba(141,179,226,.12); --moss: #9CC08A;
+    --cm-a: #F2A541; --cm-b: #F2A541; --cm-a-soft: rgba(242,165,65,.13); --cm-b-soft: rgba(242,165,65,.13); --cm-ok: #9CC08A;
+    --accent: #F2A541; --accent2: #8DB3E2; --accent-glow: rgba(242,165,65,.18);
+    --user-bubble: #3A3127; --ai-bubble: #222831;
+    --head: 'Bricolage Grotesque', system-ui, sans-serif;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  [data-theme="light"] {
+    --bg: #EFE8DA; --bg2: #F7F2E8; --bg3: #E4DBC9; --border: #D3C8B4; --text: #231E18; --text2: #6B6152;
+    --paper: #FFFDF8; --paper-2: #F3EDE1; --ink: #231E18; --ink-2: #6B6152;
+    --safe: #C9761A; --safe-ink: #FFFDF8; --dusk: #3F6EA8; --dusk-soft: rgba(63,110,168,.10); --moss: #4F7A3E;
+    --cm-a: #B5650F; --cm-b: #B5650F; --cm-a-soft: rgba(201,118,26,.12); --cm-b-soft: rgba(201,118,26,.12); --cm-ok: #4F7A3E;
+    --user-bubble: #F3E3C8; --ai-bubble: #E6ECF4;
+  }
+  body, button, input, textarea, select { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-optical-sizing: auto; }
+  h1, h2, .cm-post-title, .fy-title, .ex-name, .chat-header-name, .nav-brand { font-family: var(--head); font-stretch: 88%; }
+  ::selection { background: var(--safe); color: var(--safe-ink); }
+  :focus-visible { outline-color: var(--safe) !important; }
+
+  /* quiet structure: no caps labels, no gradient washes */
+  .cm-box { background: var(--bg2); border-color: var(--border); border-radius: 10px; }
+  .cm-box h3, .nav-joined .lbl, .fy-kicker, .persona-card .card-community, .soc-state, .cm-ai-tag {
+    text-transform: none !important; letter-spacing: 0 !important;
+  }
+  .cm-box h3 { font-size: 14px; font-weight: 650; color: var(--text); }
+  .nav-joined .lbl { font-size: 13px; font-weight: 600; }
+  .cm-hero, .ai-banner { background: var(--bg2) !important; border-radius: 12px; }
+  .cm-top::before, .ex-card::before { display: none !important; }
+  .cm-top-icon { background: var(--bg3) !important; border-radius: 50%; }
+  .cm-top { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+
+  /* actions: safelight, solid */
+  .cm-btn { border-radius: 999px; background: transparent; border-color: var(--border); }
+  .cm-btn:hover { border-color: var(--text2); background: var(--bg3); }
+  .cm-btn.primary { background: var(--safe) !important; color: var(--safe-ink) !important; border: 0; }
+  .cm-btn.primary:hover { filter: brightness(1.06); }
+  .join-btn { background: var(--safe); color: var(--safe-ink); border-color: var(--safe); }
+  .join-btn.joined { background: transparent; color: var(--text2); border-color: var(--border); }
+  .cm-hash { color: #E9BE85; font-weight: 600; } [data-theme="light"] .cm-hash { color: #9A5A12; }
+  .cm-tag { background: transparent; border: 1px solid var(--border); color: var(--text2); border-radius: 999px; }
+
+  /* AI is dusk blue, outlined, never filled with gradient */
+  .cm-ai-tag { background: transparent !important; color: var(--dusk) !important; border: 1px solid color-mix(in srgb, var(--dusk) 55%, transparent); font-size: 11px; font-weight: 600; }
+  .cm-post-foot .ai { color: var(--dusk); }
+  .soc-msg.ai .soc-bub { background: var(--dusk-soft); border: 1px solid color-mix(in srgb, var(--dusk) 30%, transparent); border-style: solid; }
+
+  /* nav */
+  .nav-brand { font-size: 21px; letter-spacing: -.3px; }
+  .nav-logo { background: var(--safe); box-shadow: inset 0 0 0 7px var(--bg), inset 0 0 0 9px var(--safe); border-radius: 50%; }
+  .nav-item { font-weight: 550; }
+  .nav-item.active { color: var(--text); background: var(--bg3); }
+  .nav-item.active .cm-ico { color: var(--safe); }
+  .nav-ai-status.on .dot { background: var(--dusk); box-shadow: none; }
+
+  /* ── For You: prints ─────────────────────────────────────────────────── */
+  .fy-card { background: transparent; box-shadow: none; padding: 0; color: var(--ink); overflow: visible; border-radius: 0; }
+  .fy-card::before, .fy-card::after, .fy-mark { display: none; }
+  .fy-print { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--paper); color: var(--ink); padding: 14px 14px 18px; border-radius: 3px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 24px 50px -18px rgba(0,0,0,.7); transform: rotate(var(--tilt, 0deg)); }
+  .fy-photo { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; overflow: hidden; background: #2a241d; border-radius: 1px; }
+  .fy-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fy-credit { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; color: rgba(255,255,255,.82); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .fy-cap { padding: 14px 4px 0; display: flex; flex-direction: column; gap: 8px; }
+  .fy-cap .fy-title { color: var(--ink); font-size: clamp(22px, 2.6vw, 28px); line-height: 1.12; letter-spacing: -.4px; font-weight: 700; }
+  .fy-note .fy-title { font-size: clamp(30px, 3.6vw, 40px); line-height: 1.05; }
+  .fy-note .fy-cap { flex: 1; justify-content: flex-end; padding: 18px 10px 4px; }
+  .fy-note .fy-quote { font-family: var(--head); font-size: 120px; line-height: .7; color: var(--paper-2); margin-top: 18px; }
+  .fy-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+  .fy-line b { color: var(--ink); font-weight: 650; }
+  .fy-line .cm-avatar { width: 26px; height: 26px; font-size: 10px; }
+  .fy-line .cm-demo { color: var(--ink-2); border-color: color-mix(in srgb, var(--ink-2) 50%, transparent); }
+  .fy-line .grow { flex: 1; }
+  .fy-board { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 650; text-decoration: none; }
+  .fy-board:hover { text-decoration: underline; }
+  .fy-tags span { background: transparent; color: #8A5316; padding: 0; font-weight: 650; font-size: 13px; }
+  .fy-ai { background: #E3E9F1; border: 0; color: #22324A; border-radius: 8px; padding: 10px 12px; }
+  .fy-ai .who { color: #3F6EA8; font-weight: 650; }
+  .fy-ai .txt { color: #22324A; -webkit-line-clamp: 2; }
+  .fy-open { background: var(--ink); color: var(--paper); border-radius: 999px; font-weight: 650; }
+  .fy-open:hover { filter: none; background: #000; }
+  .fy-face { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; background: var(--face, #6b5a45); border-radius: 1px; }
+  .fy-face .fy-avatar { width: 128px; height: 128px; font-size: 44px; border: 4px solid var(--paper); box-shadow: none; background: rgba(0,0,0,.18); font-family: var(--head); }
+  .fy-dist { position: absolute; left: 22px; top: 22px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 999px; }
+  /* AI expert slots are not prints: cool, outlined, clearly a machine */
+  .fy-expert { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 26px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--dusk) 40%, var(--border)); background: #1E232B; color: var(--text); }
+  [data-theme="light"] .fy-expert { background: #E6ECF4; }
+  .fy-expert .fy-expert-ic { background: transparent; border: 1px solid color-mix(in srgb, var(--dusk) 45%, transparent); border-radius: 50%; width: 88px; height: 88px; font-size: 44px; backdrop-filter: none; }
+  .fy-expert .fy-title { color: var(--text); }
+  .fy-expert .who { color: var(--dusk); font-size: 13px; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+  .fy-starters button { background: transparent; border: 1px solid color-mix(in srgb, var(--dusk) 35%, var(--border)); color: var(--text); border-radius: 10px; }
+  .fy-starters button:hover { background: var(--dusk-soft); }
+  /* rail */
+  .fy-act .b { background: transparent; border: 1px solid var(--border); }
+  .fy-act.on .b { background: var(--safe); border-color: var(--safe); color: var(--safe-ink); }
+  .fy-act.ai .b { background: transparent; border: 1px solid var(--dusk); color: var(--dusk); }
+  .fy-tabs { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+  .fy-tabs button.on { background: var(--paper); color: var(--ink); }
+  .fy-end-ic { background: transparent; border: 1px solid var(--border); color: var(--safe); }
+  .fy-side .cm-box { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 14px 0 0; }
+  .fy-why-line { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* ── community list: photo thumbs, flat rows ─────────────────────────── */
+  .cm-post { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 16px 4px 16px 0; grid-template-columns: 44px minmax(0,1fr) auto; }
+  .cm-post:hover { background: color-mix(in srgb, var(--bg2) 60%, transparent); border-color: var(--border); }
+  .cm-post.open { border: 0; grid-template-columns: 44px minmax(0,1fr); }
+  .cm-thumb { width: 112px; height: 112px; border-radius: 3px; overflow: hidden; background: var(--bg3); align-self: center; box-shadow: 0 0 0 5px var(--paper); margin: 6px 8px 6px 12px; }
+  .cm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-hero-photo { margin: 12px 0 4px; background: var(--paper); padding: 10px 10px 8px; border-radius: 3px; max-width: 640px; }
+  .cm-hero-photo img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
+  .cm-hero-photo figcaption { color: var(--ink-2); font-size: 11.5px; margin-top: 6px; }
+  .cm-flair { background: transparent !important; color: #E9BE85 !important; border: 0 !important; padding: 0 !important; font-weight: 650; }
+  .cm-flair::before { content: '#'; }
+  .cm-vote .on { color: var(--safe) !important; }
+  .cm-match, .cm-mini { background: var(--bg2); border-color: var(--border); border-radius: 10px; animation: none; }
+
+  /* ── explore ───────────────────────────────────────────────────────── */
+  .ex-card { border-radius: 10px; background: transparent; }
+  .ex-card:hover { transform: none; border-color: var(--text2); }
+  .ex-ic { margin-top: 0; background: var(--bg3); border: 0; box-shadow: none; border-radius: 50%; width: 48px; height: 48px; font-size: 24px; }
+  .ex-card.has-photo { background: var(--paper); border-color: var(--paper); color: var(--ink); padding: 10px 10px 14px; }
+  .ex-card.has-photo .ex-cover { height: 140px; margin: 0 0 4px; overflow: hidden; border-radius: 2px; }
+  .ex-card.has-photo .ex-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ex-card.has-photo .ex-ic { display: none; }
+  .ex-card.has-photo .ex-tag, .ex-card.has-photo .ex-stat { color: var(--ink-2); }
+  .ex-card.has-photo .ex-name { color: var(--ink); }
+  .ex-stat.live { color: #4F7A3E; }
+
+  /* ── circles ───────────────────────────────────────────────────────── */
+  .soc-ccard { background: var(--paper) !important; color: var(--ink); border: 0; border-radius: 3px; padding: 10px 10px 14px; transform: rotate(-.6deg); box-shadow: 0 18px 36px -18px rgba(0,0,0,.7); }
+  .soc-ccard:nth-child(even) { transform: rotate(.5deg); }
+  .soc-ccard .cm-muted, .soc-ccard .soc-goal, .soc-ccard .soc-next { color: var(--ink-2); }
+  .soc-ccover { height: 120px; overflow: hidden; border-radius: 1px; margin-bottom: 6px; }
+  .soc-ccover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .soc-ccard .soc-faces .cm-avatar { border-color: var(--paper); }
+  .soc-head { background: var(--bg2) !important; border-radius: 12px; }
+  .soc-state { font-size: 12px; font-weight: 650; padding: 2px 10px; }
+  .soc-state.active { background: rgba(156,192,138,.16); color: var(--moss); }
+  .soc-state.forming { background: var(--cm-a-soft); color: var(--safe); }
+  .soc-ccard .soc-state.active { color: #3F6A2E; background: rgba(79,122,62,.14); }
+  .soc-steps span { background: transparent; border: 1px solid var(--border); }
+  .soc-steps span.done { background: transparent; border-color: transparent; color: var(--moss); }
+  .soc-steps span.next { border: 1px solid var(--safe); color: var(--text); }
+  .soc-msg.me .soc-bub { background: var(--user-bubble); }
+  .soc-pin { border-color: var(--border); background: var(--bg2); }
+  .soc-opt.on { border-color: var(--safe); } .soc-bar i { background: var(--safe); }
+  .soc-sys { background: transparent; }
+  .soc-n { background: var(--safe); color: var(--safe-ink); }
+
+  /* chat */
+  .message.ai .bubble, .msg-ai .bubble { border-color: color-mix(in srgb, var(--dusk) 25%, var(--border)); }
+  /* ── Question covers (hand-drawn notebook, XHS-style) ────────────── */
+  .qc { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; padding: 22% 14% 16%; overflow: hidden; border-radius: 4px; color: #141210; background: #FFFFFF; isolation: isolate; }
+  .qc-frame { position: absolute; inset: 4% 5%; width: 90%; height: 92%; z-index: 1; overflow: visible; }
+  .qc-t { position: relative; z-index: 2; font-family: var(--head); font-weight: 800; font-stretch: 80%; text-align: left; line-height: 1.18; letter-spacing: -.5px; text-wrap: balance; }
+  .qc-lg .qc-t { font-size: clamp(34px, 4.2vw, 52px); }
+  .qc mark { color: inherit; padding: 0 .12em; margin: 0 -.06em; border-radius: .5em .35em .55em .3em; background: var(--qc-mark); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .qc-sticker { position: absolute; right: 11%; bottom: 10%; z-index: 3; width: 56px; height: 56px; display: grid; place-items: center; font-family: var(--head); font-weight: 800; font-size: 36px; color: #fff; background: var(--qc-line); border-radius: 50% 50% 50% 14%; transform: rotate(-10deg); box-shadow: 3px 3px 0 #141210; }
+  .qc-grid { background: #FFFDF6 linear-gradient(#0000 calc(100% - 1px), #ECE5D4 0) 0 0 / 100% 24px, linear-gradient(90deg, #0000 calc(100% - 1px), #ECE5D4 0) 0 0 / 24px 100%; background-color: #FFFDF6; box-shadow: inset 0 0 0 12px var(--qc-line); }
+  .qc-grid::before { content: ''; position: absolute; top: 3%; left: 8%; width: 30%; height: 26px; transform: rotate(-6deg); background: rgba(255,255,255,.7); box-shadow: 0 1px 2px rgba(0,0,0,.08); z-index: 3; }
+  .qc-note { background: repeating-linear-gradient(#FBF7EE 0 35px, #EFE4CF 35px 36px); background-position: 0 14px; }
+  .qc-note::before { content: 'No.                              Date:'; white-space: pre; position: absolute; top: 9%; left: 12%; right: 12%; font-size: 11px; color: #B3A68E; z-index: 2; }
+  .qc-sm { padding: 12px 9px; }
+  .qc-sm.qc-grid { box-shadow: inset 0 0 0 4px var(--qc-line); }
+  .qc-sm::before { display: none; }
+  .qc-sm .qc-t { font-size: 13px; line-height: 1.15; letter-spacing: 0; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  /* print holding a question cover */
+  .fy-print.is-q { padding: 10px 10px 16px; }
+  .fy-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  .fy-hash { color: #8A5316; font-weight: 650; }
+  .fy-aichip { display: inline-flex; align-items: center; gap: 4px; color: #3F6EA8; font-weight: 650; background: #E3E9F1; padding: 2px 9px; border-radius: 999px; }
+  .fy-cnt { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); margin-left: auto; }
+  .fy-print { cursor: pointer; }
+  .fy-print:focus-visible { outline: 3px solid var(--safe); outline-offset: 4px; }
+  .fy-who .cm-avatar { width: 30px; height: 30px; }
+  .cm-thumb { box-shadow: none; display: flex; }
+  .cm-thumb .qc { border-radius: 4px; }
+  /* no all-caps anywhere */
+  body * { text-transform: none !important; }
+  .cm-fold summary, .sidebar-label, .case-label, .mcp-add-label, .soc-state, .cm-demo, .persona-card .card-community { letter-spacing: 0 !important; }
+  .cm-fold summary { font-size: 14px; font-weight: 650; color: var(--text); }
+  .cm-demo { font-size: 10.5px; font-weight: 600; }
+  /* ── Discussions as a cover grid ───────────────────────────────────── */
+  #cm-list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px 16px; align-items: start; }
+  #cm-list > .cm-empty, #cm-list > .cm-skel, #cm-list > .cm-danger { grid-column: 1 / -1; }
+  #cm-list .cm-post { display: flex; flex-direction: column; gap: 0; padding: 0; border: 0; background: transparent; border-radius: 0; }
+  #cm-list .cm-post:hover { background: transparent; }
+  #cm-list .cm-post:hover .cm-thumb { transform: translateY(-2px); }
+  #cm-list .cm-thumb { order: -1; width: 100%; height: auto; aspect-ratio: 3 / 4; margin: 0 0 10px; border-radius: 10px; transition: transform .18s ease; box-shadow: 0 14px 30px -16px rgba(0,0,0,.8); }
+  #cm-list .cm-thumb .qc { border-radius: 10px; padding: 14% 11%; }
+  #cm-list .cm-thumb .qc-t { font-size: clamp(17px, 1.6vw, 22px); line-height: 1.16; -webkit-line-clamp: 6; }
+  #cm-list .cm-post > div[style] { display: flex; flex-direction: column; }
+  #cm-list .cm-post-title { order: 1; font-size: 15px; line-height: 1.3; margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #cm-list .cm-post-meta { order: 2; font-size: 12px; gap: 6px; }
+  #cm-list .cm-post-meta .cm-avatar { width: 22px; height: 22px; font-size: 9px; }
+  #cm-list .cm-post-meta .cm-flair { display: none; }
+  #cm-list .cm-post-foot { order: 3; margin-top: 6px; }
+  #cm-list .cm-vote { order: 4; flex-direction: row; justify-content: flex-start; gap: 6px; padding: 0; margin-top: 4px; width: auto; }
+  #cm-list .cm-vote button { min-width: 36px; min-height: 36px; }
+  #cm-list .cm-post:has(.cm-thumb .qc) .cm-post-title { display: none; }
+  #cm-list .cm-thumb .qc-coil { box-shadow: none; padding: 26% 16% 16%; }
+  #cm-list .cm-thumb .qc-frame g { stroke-width: 5; }
+  @media (prefers-reduced-motion: reduce) { #cm-list .cm-thumb { transition: none; } }
+  .cm-answer { background: var(--dusk-soft) !important; border: 1px solid color-mix(in srgb, var(--dusk) 45%, transparent) !important; }
+  .cm-answer .cm-avatar { background: transparent !important; color: var(--dusk) !important; border: 1px solid var(--dusk); }
+  .cm-mini.has-photo { padding: 0 0 12px; overflow: hidden; }
+  .cm-mini.has-photo > :not(.cm-mini-cover) { margin-left: 12px; margin-right: 12px; }
+  .cm-mini-cover { position: relative; height: 120px; margin-bottom: 4px; }
+  .cm-mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-mini-cover .fy-credit { font-size: 9.5px; }
+  @media (prefers-reduced-motion: reduce) { .fy-print, .soc-ccard { transform: none !important; } }
 </style>
 </head>
 <body data-theme="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="qc-crayon"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <!-- APP SHELL: left nav + views (social platform) -->
 <nav id="nav" aria-label="Main">
   <a class="nav-brand" href="#/home" aria-label="AI Expert home"><span class="nav-logo" aria-hidden="true"></span><span class="nav-label">AI Expert</span></a>
@@ -5476,11 +5694,13 @@ function cmPostRow(p, open) {
       <button class="down ${p.my_vote === -1 ? 'on' : ''}" aria-label="Downvote" aria-pressed="${p.my_vote === -1}">${cmIco('down')}</button>
     </div>
     <div style="min-width:0">
-      <div class="cm-post-meta">${cmAvatar(p.author)}<span>${cmName(p.author)}</span><span>· ${cmAgo(p.created_at)}</span>${p.flair ? `<span class="cm-flair">${escapeHtml(p.flair)}</span>` : ''}</div>
+      <div class="cm-post-meta">${cmAvatar(p.author)}<span>${cmName(p.author)}</span><span>${cmAgo(p.created_at)}</span>${p.flair ? `<span class="cm-flair">${escapeHtml(p.flair)}</span>` : ''}</div>
       <div class="cm-post-title">${open ? escapeHtml(p.title) : cmHl(p.title)}</div>
-      ${open ? `<div class="cm-post-body">${escapeHtml(p.body)}</div>` : `<div class="cm-post-snippet">${cmHl(p.snippet)}</div>`}
-      <div class="cm-post-foot"><span>${cmIco('msg', 'sm')} ${p.comment_count} ${p.comment_count === 1 ? 'reply' : 'replies'}</span>${p.ai_answered ? `<span class="ai">${cmIco('spark', 'sm')} AI answered</span>` : ''}</div>
+      ${open && p.image ? `<figure class="cm-hero-photo"><img src="${phUrl(p.image.id, 1200, 800)}" alt=""><figcaption>${escapeHtml(p.image.by)} / Unsplash</figcaption></figure>` : ''}
+      ${open ? `<div class="cm-post-body">${escapeHtml(p.body)}</div>` : ''}
+      <div class="cm-post-foot"><span>${cmIco('msg', 'sm')} ${p.comment_count}</span>${p.ai_answered ? `<span class="ai">${cmIco('spark', 'sm')} AI answered</span>` : ''}</div>
     </div>
+    ${open ? '' : `<div class="cm-thumb">${p.image && !/\?\s*$/.test(p.title) ? `<img src="${phUrl(p.image.id, 240, 240)}" alt="" loading="lazy">` : qCover(p, 'sm')}</div>`}
   </article>`;
 }
 function cmBindVotes(root) {
@@ -5840,9 +6060,10 @@ function cmMyCardHtml(c) {
     </div><div style="display:flex;gap:6px"><button class="cm-btn sm" id="cm-edit-card">Edit</button><button class="cm-btn ghost sm" id="cm-withdraw-card">Remove</button></div></div>`;
 }
 function cmMiniHtml(c) {
-  return `<div class="cm-mini"><div class="top">${cmAvatar(c.owner)}<span>${cmName(c.owner)}</span></div>
+  const img = typeof phForCard === 'function' ? phForCard(c) : null;
+  return `<div class="cm-mini${img ? ' has-photo' : ''}">${img ? `<div class="cm-mini-cover"><img src="${phUrl(img.id, 480, 300)}" alt="" loading="lazy"><span class="fy-credit">${escapeHtml(img.by)} / Unsplash</span></div>` : ''}<div class="top">${cmAvatar(c.owner)}<span>${cmName(c.owner)}</span></div>
     <div class="t">${escapeHtml(c.title)}</div>
-    <div class="s">${cmIco('pin', 'sm')} ${escapeHtml((c.area || '').split(',')[0])} · ${escapeHtml(cmWhenShort(c.when))}</div>
+    <div class="s">${cmIco('pin', 'sm')} ${escapeHtml((c.area || '').split(',')[0])}</div>
     ${cmHashes(cmCardTags(c).slice(0, 3))}</div>`;
 }
 // short, scannable "why" chips instead of sentences
@@ -6147,21 +6368,65 @@ function shellRenderFeed() {
   feed.scrollTop = 0;
   feed.querySelectorAll('[data-act]').forEach(b => b.onclick = e => { e.stopPropagation(); fyAction(b.dataset.act, b.dataset.id, b.dataset.board, b); });
 }
+
+// ── Darkroom visuals: photos + question covers ──
+const PH = {
+  street: [['57', 'Nicholas Swanson'], ['1047', 'sergee bee']], portrait: [['91', 'Jennifer Trovato'], ['1047', 'sergee bee']],
+  'golden hour': [['1016', 'Philippe Wuyts']], film: [['91', 'Jennifer Trovato']], 'black and white': [['1047', 'sergee bee']],
+  night: [['84', 'Johnny Lam']], cityscape: [['43', 'Oleg Chursin']], 'long exposure': [['1042', 'Jeremy Thomas']],
+  astro: [['1022', 'Vashishtha Jogi']], landscape: [['1018', 'Andrew Ridley']], seascape: [['1041', 'Tim Marshall']],
+  architecture: [['1048', 'Anthony DELANOIX']], lighting: [['91', 'Jennifer Trovato']],
+};
+const PH_BOARD = { photographer: ['1035', 'Jared Erondu'] };
+const phUrl = (id, w, h) => `https://picsum.photos/id/${id}/${w}/${h}`;
+function phForCard(c) {
+  for (const t of (c.tags || [])) { const l = PH[t]; if (l) { const x = l[(c.owner?.name || '').length % l.length]; return { id: x[0], by: x[1] }; } }
+  return null;
+}
+function phImg(img, w, h, cls = '') {
+  return `<figure class="fy-photo ${cls}"><img src="${phUrl(img.id, w, h)}" alt="" loading="lazy" width="${w}" height="${h}"><figcaption class="fy-credit">${escapeHtml(img.by)} / Unsplash</figcaption></figure>`;
+}
+const QC_STYLES = [
+  { k: 'coil', line: '#6F9BD8', mark: '#FFD86B' }, { k: 'coil', line: '#EE8B6B', mark: '#FFB3D1' },
+  { k: 'grid', line: '#F2C443', mark: '#B9D7FF' }, { k: 'coil', line: '#A78BE0', mark: '#C9F0B4' },
+  { k: 'note', line: '#E7C9A0', mark: '#FFE08A' },
+];
+function qcFrame(st) {
+  const coils = st.k === 'coil' ? Array.from({ length: 7 }, (_, i) => { const x = 46 + i * 36; return `<path d="M${x} 42 c-2 -16 4 -26 12 -24 c8 2 9 12 3 22"/>`; }).join('') : '';
+  return `<svg class="qc-frame" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="${st.line}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#qc-crayon)" vector-effect="non-scaling-stroke">
+      ${st.k !== 'coil' ? '' : `<path d="M22 36 C110 31 200 39 280 33 M282 30 C286 140 279 260 285 380 M287 381 C190 386 100 378 18 384 M20 387 C15 270 23 150 17 33" vector-effect="non-scaling-stroke"/>`}
+      ${coils}
+    </g></svg>`;
+}
+function qCover(p, size = 'lg') {
+  const t = String(p.title || '').trim();
+  const isQ = /\?\s*$/.test(t);
+  const words = t.replace(/\?\s*$/, '').split(/\s+/);
+  const n = Math.min(2, Math.max(1, Math.floor(words.length / 4)));
+  const head = escapeHtml(words.slice(0, -n).join(' ')), tail = escapeHtml(words.slice(-n).join(' '));
+  let h = 0; for (const ch of String(p.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const st = QC_STYLES[h % QC_STYLES.length];
+  return `<div class="qc qc-${st.k} qc-${size}" style="--qc-line:${st.line};--qc-mark:${st.mark}" aria-hidden="true">
+    ${qcFrame(st)}
+    <div class="qc-t">${head} <mark>${tail}</mark>${isQ ? '?' : ''}</div>
+    ${isQ && size === 'lg' ? '<span class="qc-sticker">?</span>' : ''}
+  </div>`;
+}
 function fyItemHtml(it) {
   if (it.t === 'post') {
-    const p = it.p, per = PERSONAS.find(x => x.id === p.board), h = personaHue(p.board);
+    const p = it.p, per = PERSONAS.find(x => x.id === p.board);
+    const photo = p.image && !/\?\s*$/.test(p.title);
+    const tilt = ((String(p.id).charCodeAt(String(p.id).length - 1) % 3) - 1) * 0.5;
     return `<div class="fy-slot">
-      <article class="fy-card" style="--fy-bg:${fyBg(h)}" aria-label="${escapeHtml(p.title)}">
-        <span class="fy-mark" aria-hidden="true">${per.icon}</span>
-        <div class="fy-top"><a class="fy-chip" href="#/c/${p.board}/threads"><span class="ic">${per.icon}</span>${escapeHtml(per.name)}</a><span class="fy-why">${cmIco('spark', 'sm')} ${escapeHtml(fyReasonFor(p.board))}</span></div>
-        <div class="fy-body">
-          ${p.flair ? `<div class="fy-kicker">#${escapeHtml(p.flair.toLowerCase())}</div>` : ''}
-          <div class="fy-title">${escapeHtml(p.title)}</div>
-          ${p.body ? `<div class="fy-text">${escapeHtml(p.body)}</div>` : ''}
-          ${p.ai_answer ? `<div class="fy-ai"><div class="who">${cmIco('spark', 'sm')} ${escapeHtml(per.name)} AI answered</div><div class="txt">${escapeHtml(p.ai_answer.body.replace(/\[S\d+\]/g, ''))}</div></div>`
-            : p.top_reply ? `<div class="fy-ai"><div class="who" style="color:#fff">${cmIco('msg', 'sm')} ${escapeHtml(p.top_reply.author.name)}</div><div class="txt">${escapeHtml(p.top_reply.body)}</div></div>` : ''}
-          <div class="fy-meta">${cmAvatar(p.author)}<b>${escapeHtml(p.author.name)}</b>${p.author.demo ? '<span class="cm-demo">Demo</span>' : ''}<span>· ${cmAgo(p.created_at)}</span></div>
-          <button class="fy-open" data-act="open-post" data-id="${p.id}" data-board="${p.board}">Join the discussion</button>
+      <article class="fy-card" aria-label="${escapeHtml(p.title)}">
+        <div class="fy-print${photo ? '' : ' is-q'}" style="--tilt:${tilt}deg" data-act="open-post" data-id="${p.id}" data-board="${p.board}" role="link" tabindex="0">
+          ${photo ? phImg(p.image, 900, 900) : qCover(p)}
+          <div class="fy-cap">
+            ${photo ? `<div class="fy-title">${escapeHtml(p.title)}</div>` : ''}
+            <div class="fy-chips">${p.flair ? `<span class="fy-hash">#${escapeHtml(p.flair.toLowerCase())}</span>` : ''}${p.ai_answered ? `<span class="fy-aichip">${cmIco('spark', 'sm')} AI answered</span>` : ''}<span class="fy-cnt">${cmIco('msg', 'sm')} ${p.comment_count}</span></div>
+            <div class="fy-line">${cmAvatar(p.author)}<b>${escapeHtml(p.author.name)}</b>${p.author.demo ? '<span class="cm-demo">Demo</span>' : ''}<span>${cmAgo(p.created_at)}</span><span class="grow"></span><a class="fy-board" href="#/c/${p.board}/threads">${per.icon} ${escapeHtml(per.name)}</a></div>
+          </div>
         </div>
       </article>
       <div class="fy-rail">
@@ -6174,19 +6439,18 @@ function fyItemHtml(it) {
   }
   if (it.t === 'buddy') {
     const c = it.c, per = PERSONAS.find(x => x.id === c.board), h = c.owner.hue ?? personaHue(c.board);
-    const care = c.kind === 'companion';
-    const chips = care ? (c.visit_types || []).map(v => (CM_VISITS.find(x => x[0] === v) || [, v])[1]) : (c.tags || []);
+    const care = c.kind === 'companion', img = care ? null : phForCard(c);
+    const dist = c.miles != null ? `${c.miles < 1 ? '<1' : Math.round(c.miles)} mi away` : (c.area || '').split(',')[0];
     return `<div class="fy-slot">
-      <article class="fy-card" style="--fy-bg:${fyBg(h)}" aria-label="Buddy card from ${escapeHtml(c.owner.name)}">
-        <span class="fy-mark" aria-hidden="true">${per.icon}</span>
-        <div class="fy-top"><a class="fy-chip" href="#/c/${c.board}/buddy"><span class="ic">${per.icon}</span>${care ? 'Visit companion' : `${escapeHtml(per.name)} buddy`}</a><span class="fy-why">${cmIco('pin', 'sm')} ${c.miles != null ? `Near you · ${c.miles < 1 ? '<1' : Math.round(c.miles)} mi` : escapeHtml(c.area || 'New card')}</span></div>
-        <div class="fy-body">
-          <div class="fy-avatar" style="background:hsl(${h} 55% 42%)" aria-hidden="true">${escapeHtml(cmInitials(c.owner.name))}</div>
-          <div class="fy-meta"><b style="font-size:17px">${escapeHtml(c.owner.name)}</b>${c.owner.demo ? '<span class="cm-demo">Demo</span>' : ''}<span>· ${escapeHtml(c.area || '')}</span>${care ? `<span>· ${escapeHtml(CM_ROLE[c.role] || '')}</span>` : c.level ? `<span>· ${escapeHtml(c.level)}</span>` : ''}</div>
-          <div class="fy-title">${escapeHtml(c.title)}</div>
-          ${c.note ? `<div class="fy-text">${escapeHtml(c.note)}</div>` : ''}
-          <div class="fy-tags">${cmCardTags(c).map(t => `<span>${escapeHtml(t)}</span>`).join('')}<span>${cmIco('clock', 'sm')} ${escapeHtml(cmWhenShort(c.when))}</span></div>
-          <button class="fy-open" data-act="buddy" data-board="${c.board}">${care ? 'Find my companion' : 'Find my buddy'}</button>
+      <article class="fy-card" aria-label="Buddy card from ${escapeHtml(c.owner.name)}">
+        <div class="fy-print" style="--tilt:-0.4deg">
+          ${img ? phImg(img, 900, 760) : `<div class="fy-face" style="--face:hsl(${h} 30% 34%)"><div class="fy-avatar">${escapeHtml(cmInitials(c.owner.name))}</div></div>`}
+          <span class="fy-dist">${cmIco('pin', 'sm')} ${escapeHtml(dist)}</span>
+          <div class="fy-cap">
+            <div class="fy-line fy-who">${cmAvatar(c.owner)}<b>${escapeHtml(c.owner.name)}</b>${c.owner.demo ? '<span class="cm-demo">Demo</span>' : ''}<span>${care ? escapeHtml(CM_ROLE[c.role] || '') : escapeHtml(c.level || '')}</span></div>
+            <div class="fy-title">${escapeHtml(c.title)}</div>
+            <div class="fy-chips">${cmCardTags(c).slice(0, 3).map(t => `<span class="fy-hash">${escapeHtml(t)}</span>`).join('')}<span class="fy-cnt">${cmIco('clock', 'sm')} ${escapeHtml(cmWhenShort(c.when))}</span></div>
+          </div>
         </div>
       </article>
       <div class="fy-rail">
@@ -6199,13 +6463,10 @@ function fyItemHtml(it) {
   const e = it.e, h = personaHue(e.id);
   return `<div class="fy-slot">
     <article class="fy-card" style="--fy-bg:${fyBg(h)}" aria-label="AI expert: ${escapeHtml(e.name)}">
-      <span class="fy-mark" aria-hidden="true">${e.icon}</span>
-      <div class="fy-top"><span class="fy-chip"><span class="ic">${cmIco('spark', 'sm')}</span>AI expert</span><span class="fy-why">${cmIco('spark', 'sm')} ${(affinity()[e.id] || 0) >= 1 ? `You chatted with ${escapeHtml(e.name)}` : 'Expert you might like'}</span></div>
-      <div class="fy-body">
+            <div class="fy-expert">
+        <div class="who">${cmIco('spark', 'sm')} AI expert</div>
         <div class="fy-expert-ic" aria-hidden="true">${e.icon}</div>
-        <div class="fy-kicker">${escapeHtml(e.category)} · resident AI of the ${escapeHtml(e.name)} community</div>
         <div class="fy-title">Ask ${escapeHtml(e.name)} anything</div>
-        <div class="fy-text">${escapeHtml(e.tagline)}</div>
         <div class="fy-starters">${e.starterPrompts.slice(0, 3).map(s => `<button data-act="ask" data-board="${e.id}" data-id="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}</div>
       </div>
     </article>
@@ -6244,15 +6505,16 @@ async function shellRenderSide() {
   const trend = Object.entries(stats).sort((a, b) => (b[1].posts + b[1].cards) - (a[1].posts + a[1].cards)).slice(0, 5);
   const key = !!currentApiKey();
   side.innerHTML = `
-    <div class="cm-box"><h3>${cmIco('spark', 'sm')} Why you see these</h3>
-      <p class="muted">For You mixes hot posts, buddy cards and AI experts. Communities you joined and experts you chatted with rank higher; buddy cards are sorted by distance from your ZIP. What you tell an AI expert is never shown to anyone.</p></div>
-    <div class="cm-box fy-trend"><h3>Trending communities</h3>
-      ${trend.map(([id, s]) => { const p = PERSONAS.find(x => x.id === id); return p ? `<a href="#/c/${id}/threads"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span><span>${s.posts} posts · ${s.cards} buddies</span></a>` : ''; }).join('')}
-      <a href="#/explore" style="color:var(--cm-a)">See all 34 communities</a></div>
+    <div class="cm-box"><h3>Why you see these</h3>
+      <div class="cm-hashes"><span class="cm-hash">#communities you joined</span><span class="cm-hash">#experts you chatted with</span><span class="cm-hash">#buddies near your ZIP</span></div>
+      <p class="muted" style="margin-top:8px">${cmIco('lock', 'sm')} AI chats stay private.</p></div>
+    <div class="cm-box fy-trend"><h3>Trending</h3>
+      ${trend.map(([id, s]) => { const p = PERSONAS.find(x => x.id === id); return p ? `<a href="#/c/${id}/threads"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span><span>${s.posts} posts</span></a>` : ''; }).join('')}
+      <a href="#/explore" style="color:var(--cm-a)">All 34 communities</a></div>
     <div class="cm-box"><h3>${cmIco('plug', 'sm')} AI experts</h3>
-      <p class="muted">${key ? `Connected: ${escapeHtml(currentModelLabel())}. Every community has a resident AI expert you can chat with.` : 'Browsing, posting and buddies work without an account key. Connect your own Claude or OpenAI key only when you want to chat with an AI expert.'}</p>
+      <p class="muted">${key ? `Connected: ${escapeHtml(currentModelLabel())}` : 'Browse and meet people free. Add your own Claude or OpenAI key to chat with AI.'}</p>
       ${key ? '' : '<button class="cm-btn sm" style="margin-top:10px" id="fy-connect">Connect AI</button>'}</div>
-    <div class="fy-keys"><kbd>↑</kbd><kbd>↓</kbd> to browse · <kbd>J</kbd> to join</div>`;
+    <div class="fy-keys"><kbd>↑</kbd><kbd>↓</kbd> browse <kbd>J</kbd> join</div>`;
   if ($('fy-connect')) $('fy-connect').onclick = () => shellConnectAI();
 }
 
@@ -6261,7 +6523,7 @@ async function shellRenderExplore() {
   const v = $('view-explore');
   const cats = ['All', ...new Set(PERSONAS.map(p => p.category))];
   v.innerHTML = `<div class="pg">
-    <div class="pg-head"><div><h1>Explore communities</h1><p>Every community has people who care about the topic and a resident AI expert. Join the ones you like to fill your For You.</p></div>
+    <div class="pg-head"><div><h1>Explore communities</h1><p>People plus a resident AI. Join to fill your For You.</p></div>
       <input class="pg-search" id="ex-q" type="search" placeholder="Search communities" aria-label="Search communities"></div>
     <div class="cm-chips" id="ex-cats" role="group" aria-label="Category" style="margin-bottom:16px">${cats.map((c, i) => `<button class="cm-chip ${i === 0 ? 'on' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
     <div class="ex-grid" id="ex-grid"></div></div>`;
@@ -6273,11 +6535,13 @@ async function shellRenderExplore() {
       .sort((a, b) => ((stats[b.id]?.posts || 0) + (stats[b.id]?.cards || 0)) - ((stats[a.id]?.posts || 0) + (stats[a.id]?.cards || 0)));
     $('ex-grid').innerHTML = list.length ? list.map(p => {
       const s = stats[p.id], j = isJoined(p.id);
-      return `<div class="ex-card" style="--fy-bg:${fyBg(personaHue(p.id))}" data-open="${p.id}" tabindex="0" role="link" aria-label="Open ${escapeHtml(p.name)} community">
+      const cov = PH_BOARD[p.id];
+      return `<div class="ex-card${cov ? ' has-photo' : ''}" data-open="${p.id}" tabindex="0" role="link" aria-label="Open ${escapeHtml(p.name)} community">
+        ${cov ? `<div class="ex-cover"><img src="${phUrl(cov[0], 600, 300)}" alt="" loading="lazy"></div>` : ''}
         <div class="ex-ic" aria-hidden="true">${p.icon}</div>
         <div class="ex-name">${escapeHtml(p.name)}</div>
         <div class="ex-tag">${escapeHtml(p.tagline)}</div>
-        <div class="ex-foot"><span class="ex-stat ${s ? 'live' : ''}">${s ? `${s.posts} posts · ${s.cards} buddies` : 'New · be the first to post'}</span>
+        <div class="ex-foot"><span class="ex-stat ${s ? 'live' : ''}">${s ? `${s.posts} posts, ${s.cards} buddies` : 'New'}</span>
           <button class="join-btn ${j ? 'joined' : ''}" data-join="${p.id}" aria-pressed="${j}">${j ? 'Joined' : 'Join'}</button></div>
       </div>`;
     }).join('') : '<div class="cm-empty" style="grid-column:1/-1">No communities match that search.</div>';
@@ -6340,12 +6604,12 @@ function shellRenderAI() {
   const v = $('view-ai');
   const cats = [...new Set(PERSONAS.map(p => p.category))];
   v.innerHTML = `<div class="pg">
-    <div class="pg-head"><div><h1>AI experts</h1><p>Each community has a resident AI expert with its own knowledge base and tools. Ask privately here, or let it answer a thread in the community.</p></div></div>
+    <div class="pg-head"><div><h1>AI experts</h1><p>Ask in private, or let it answer a thread.</p></div></div>
     ${aiBannerHtml()}
     ${cats.map(c => `<div class="pg-section"><h2>${escapeHtml(c)}</h2><div class="ex-grid">${PERSONAS.filter(p => p.category === c).map(p => `
       <div class="ex-card" style="--fy-bg:${fyBg(personaHue(p.id))}" data-chat="${p.id}" tabindex="0" role="link" aria-label="Chat with ${escapeHtml(p.name)}">
         <div class="ex-ic" aria-hidden="true">${p.icon}</div><div class="ex-name">${escapeHtml(p.name)}</div><div class="ex-tag">${escapeHtml(p.tagline)}</div>
-        <div class="ex-foot"><a class="ex-stat" href="#/c/${p.id}/threads" style="color:var(--cm-a);text-decoration:none">Community →</a><span class="join-btn" style="display:inline-flex;align-items:center">Chat</span></div>
+        <div class="ex-foot"><a class="ex-stat" href="#/c/${p.id}/threads" style="color:var(--text2);text-decoration:none">Community</a><span class="join-btn" style="display:inline-flex;align-items:center">Chat</span></div>
       </div>`).join('')}</div></div>`).join('')}
   </div>`;
   bindConnect(v);
@@ -6558,18 +6822,19 @@ async function socRenderCircles() {
   try { await socLoadBlocks(); mine = await cmFetch(`/mine?owner_id=${me.id}`); }
   catch (e) { v.querySelector('.cm-skel').outerHTML = `<div class="cm-danger">${escapeHtml(e.message)}</div>`; return; }
   const inCircle = new Set(mine.circles.map(c => c.id));
-  const circles = mine.circles.map(c => { const p = PERSONAS.find(x => x.id === c.board); return `<a class="soc-ccard" href="#/circle/${c.id}" style="--fy-bg:${fyBg(personaHue(c.board))}">
-      <div class="soc-ccard-top"><span class="soc-state ${c.state.toLowerCase()}">${c.state === 'ACTIVE' ? 'Active' : 'Forming'}</span><span class="cm-muted">${p?.icon || ''} ${escapeHtml(p?.name || '')} · Week ${c.week}</span></div>
+  const circles = mine.circles.map(c => { const p = PERSONAS.find(x => x.id === c.board); const cov = PH_BOARD[c.board]; return `<a class="soc-ccard" href="#/circle/${c.id}">
+      ${cov ? `<div class="soc-ccover"><img src="${phUrl(cov[0], 600, 260)}" alt="" loading="lazy"></div>` : ''}
+      <div class="soc-ccard-top"><span class="soc-state ${c.state.toLowerCase()}">${c.state === 'ACTIVE' ? 'Active' : 'Forming'}</span><span class="cm-muted">Week ${c.week}</span></div>
       <b>${escapeHtml(c.name)}</b><div class="cm-muted soc-goal">${escapeHtml(c.goal || '')}</div>
       <div class="soc-faces">${c.members.slice(0, 6).map(m => cmAvatar(m)).join('')}<span class="cm-muted">${c.members.length}/${c.capacity}</span></div>
-      ${c.next_event ? `<div class="soc-next">${cmIco('cal', 'sm')} ${c.next_event.state === 'CONFIRMED' ? `${escapeHtml(c.next_event.when || '')} · ${escapeHtml(c.next_event.title)}` : `Vote open · ${escapeHtml(c.next_event.title)}`}</div>` : ''}</a>`; }).join('');
+      ${c.next_event ? `<div class="soc-next">${cmIco('cal', 'sm')} ${c.next_event.state === 'CONFIRMED' ? `${escapeHtml(c.next_event.when || '')}, ${escapeHtml(c.next_event.title)}` : `Vote open: ${escapeHtml(c.next_event.title)}`}</div>` : ''}</a>`; }).join('');
   const inCircleIds = new Map(); mine.circles.forEach(c => c.members.forEach(m => inCircleIds.set(`${c.board}:${m.id}`, c.id)));
   const conns = mine.connections.filter(x => x.other && x.status === 'accepted' && !soc.blocks.has(x.other.owner.id)).map(x => { const o = x.other, p = PERSONAS.find(y => y.id === x.board); return `<div class="cm-mini soc-conn">${cmAvatar(o.owner, true)}<div style="flex:1;min-width:0">
       <div class="top" style="gap:6px">${cmName(o.owner)}</div><div class="t">${escapeHtml(o.title)}</div><div class="s">${p?.icon || ''} ${escapeHtml(p?.name || '')} · ${escapeHtml((o.area || '').split(',')[0])}</div></div>
       ${inCircleIds.has(`${x.board}:${o.owner.id}`) ? `<a class="cm-btn sm" href="#/circle/${inCircleIds.get(`${x.board}:${o.owner.id}`)}">Open circle</a>` : `<button class="cm-btn primary sm" data-start="${x.id}">${cmIco('ring', 'sm')} Start a circle</button>`}${socMore('member', o.owner.id, o.owner)}</div>`; }).join('');
   const pending = mine.connections.filter(x => x.other && x.status !== 'accepted').length;
   v.querySelector('.pg').innerHTML = `<div class="pg-head"><div><h1>Circles</h1><p>Buddy → circle of 3–6 → meet up.</p></div><a class="cm-btn" href="#/c/photographer/buddy">${cmIco('plus', 'sm')} Find a buddy</a></div>
-    ${(() => { const st = [mine.connections.some(x => x.status === 'accepted') || mine.circles.length, mine.circles.length, mine.circles.some(c => c.state === 'ACTIVE'), mine.circles.some(c => c.next_event)]; const lab = ['Say hi to a buddy', 'Start a circle', 'Reach 3 members', 'Plan a meetup']; const nxt = st.findIndex(x => !x); return `<div class="soc-steps" aria-label="Progress">${lab.map((l, i) => `<span class="${st[i] ? 'done' : i === nxt ? 'next' : ''}">${st[i] ? '✓' : `${i + 1} ·`} ${l}</span>`).join('')}</div>`; })()}
+    ${(() => { const st = [mine.connections.some(x => x.status === 'accepted') || mine.circles.length, mine.circles.length, mine.circles.some(c => c.state === 'ACTIVE'), mine.circles.some(c => c.next_event)]; const lab = ['Say hi to a buddy', 'Start a circle', 'Reach 3 members', 'Plan a meetup']; const nxt = st.findIndex(x => !x); return `<div class="soc-steps" aria-label="Progress">${lab.map((l, i) => `<span class="${st[i] ? 'done' : i === nxt ? 'next' : ''}">${st[i] ? '✓' : `${i + 1}.`} ${l}</span>`).join('')}</div>`; })()}
     <div class="pg-section"><h2>Your circles</h2>${circles ? `<div class="soc-cgrid">${circles}</div>` : '<div class="cm-empty">No circles yet. Start one from a buddy below.</div>'}</div>
     <div class="pg-section"><h2>Buddies</h2>${conns ? `<div style="display:flex;flex-direction:column;gap:10px">${conns}</div>` : `<div class="cm-empty">When you and someone both say hi, they show up here.${pending ? ` ${pending} request${pending > 1 ? 's' : ''} waiting.` : ''}</div>`}</div>`;
   v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => socStartCircle(b.dataset.start, b));
