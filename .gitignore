@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 *.log
 app/backend/data/community-store.json
+.vercel

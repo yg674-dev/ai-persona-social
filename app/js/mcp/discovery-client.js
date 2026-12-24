@@ -12,7 +12,7 @@
 const IS_DEV = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 export const DISCOVERY_API = IS_DEV
   ? 'http://localhost:3001/api'
-  : 'https://persona-ai-proxy.vercel.app/api';
+  : 'https://ai-persona-social-api.vercel.app/api';
 
 // ── Client-side session cache ──────────────────────────────────────────────────
 // Maps normalized topic → { results: McpServer[], expiresAt: number }

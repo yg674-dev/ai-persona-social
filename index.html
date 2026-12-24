@@ -4353,7 +4353,7 @@ function kbOnPersonaShown() {
 const NAV_ID = 'care-navigator';
 const NAV_MCP_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? 'http://localhost:3001/mcp'
-  : 'https://persona-ai-proxy.vercel.app/mcp';
+  : 'https://ai-persona-social-api.vercel.app/mcp';
 
 const URO = '208800000X', PEDS_URO = '2088P0231X', UROGYN = '2088F0040X';
 const ADULT_URO = { taxonomy: 'Urology', codes: [URO], family: '2088', exclude: [PEDS_URO] };
@@ -5061,7 +5061,7 @@ function navOnPersonaShown() {
 //   The AI expert answers a post only when someone taps "Ask AI".
 //   Matching is ranked by code; the model only helps draft the user's own card.
 // ═══════════════════════════════════════════════════════════════════════════
-const CM_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:3001' : 'https://persona-ai-proxy.vercel.app';
+const CM_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:3001' : 'https://ai-persona-social-api.vercel.app';
 const CM_MCP_URL = CM_BASE + '/community/mcp';
 const KEY_CM_PROFILE = 'persona_chat_community_profile';
 
