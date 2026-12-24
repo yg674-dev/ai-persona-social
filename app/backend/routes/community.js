@@ -20,26 +20,56 @@ const STORE = path.join(__dirname, '..', 'data', 'community-store.json');
 
 // ── storage ──────────────────────────────────────────────────────────────────
 let db;
+// Storage: a local JSON file in dev; a hosted Redis (Upstash REST) when deployed, because
+// serverless functions do not keep files between requests.
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const REDIS_KEY = 'community:db:v1';
+async function redis(cmd) {
+  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  if (!r.ok) throw new Error(`redis ${r.status}`);
+  return (await r.json()).result;
+}
+function seeded() { return { posts: structuredClone(seed.POSTS), cards: structuredClone(seed.CARDS), connections: [] }; }
+function normalize(d) {
+  d.blocks ||= []; d.reports ||= []; d.circles ||= [];
+  for (const c of d.cards) c.expires_at ||= new Date(new Date(c.created_at).getTime() + CARD_TTL).toISOString();
+  const restricted = new Set(Object.values(seed.BOARDS).filter(b => b.restricted).map(b => b.id));
+  const before = d.posts.length + d.cards.length;
+  d.posts = d.posts.filter(p => !restricted.has(p.board));
+  d.cards = d.cards.filter(c => !restricted.has(c.board));
+  d.connections = d.connections.filter(c => !restricted.has(c.board));
+  return d.posts.length + d.cards.length !== before;
+}
 function load() {
   if (db) return db;
+  // file mode only; in Redis mode `hydrate` has already set db for this request
   try { db = JSON.parse(fs.readFileSync(STORE, 'utf8')); }
-  catch { db = { posts: seed.POSTS, cards: seed.CARDS, connections: [] }; save(); }
-  db.blocks ||= []; db.reports ||= []; db.circles ||= [];
-  for (const c of db.cards) c.expires_at ||= new Date(new Date(c.created_at).getTime() + CARD_TTL).toISOString();
-  const restricted = new Set(Object.values(seed.BOARDS).filter(b => b.restricted).map(b => b.id));
-  const before = db.posts.length + db.cards.length;
-  db.posts = db.posts.filter(p => !restricted.has(p.board));
-  db.cards = db.cards.filter(c => !restricted.has(c.board));
-  db.connections = db.connections.filter(c => !restricted.has(c.board));
-  if (db.posts.length + db.cards.length !== before) save();
+  catch { db = seeded(); save(); }
+  if (normalize(db)) save();
   return db;
 }
-let saveTimer = null;
+async function hydrate() {
+  if (!REDIS_URL) return;
+  const raw = await redis(['GET', REDIS_KEY]);
+  db = raw ? JSON.parse(raw) : seeded();
+  if (normalize(db) || !raw) save();
+}
+let saveTimer = null, pendingWrite = null;
 function save() {
+  if (REDIS_URL) { pendingWrite = redis(['SET', REDIS_KEY, JSON.stringify(db)]).catch(e => console.error('[community] save failed', e.message)); return; }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     fs.writeFile(STORE, JSON.stringify(db, null, 1), err => err && console.error('[community] save failed', err.message));
   }, 200);
+}
+// Load fresh state before each request and finish the write before replying.
+async function storeMiddleware(req, res, next) {
+  if (!REDIS_URL) return next();
+  try { await hydrate(); } catch (e) { return res.status(503).json({ error: 'store_unavailable', message: 'Community data is temporarily unavailable. Try again in a moment.' }); }
+  const json = res.json.bind(res);
+  res.json = body => { const w = pendingWrite; pendingWrite = null; Promise.resolve(w).finally(() => json(body)); return res; };
+  next();
 }
 const MEMBER_K = 20; // hide member counts below this (PRD §9.2)
 const CARD_TTL = 7 * 24 * 3600 * 1000; // PRD §9.1: intents expire after 7 days
@@ -177,6 +207,7 @@ function searchThreads({ board, query, limit = 5 }) {
 
 // ── REST ─────────────────────────────────────────────────────────────────────
 const rest = express.Router();
+rest.use(storeMiddleware);
 rest.use(express.json({ limit: '64kb' }));
 
 // Cross-board feed for the home "For You" stream. Personal ranking happens in the
@@ -629,6 +660,7 @@ async function handle(msg) {
 }
 
 const mcp = express.Router();
+mcp.use(storeMiddleware);
 mcp.post('/', express.json({ limit: '128kb' }), async (req, res) => {
   const body = req.body;
   if (Array.isArray(body)) {
