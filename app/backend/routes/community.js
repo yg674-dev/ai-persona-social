@@ -22,13 +22,25 @@ const STORE = path.join(__dirname, '..', 'data', 'community-store.json');
 let db;
 // Storage: a local JSON file in dev; a hosted Redis (Upstash REST) when deployed, because
 // serverless functions do not keep files between requests.
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+// Either an Upstash-style REST endpoint, or a plain redis:// URL (Vercel Marketplace Redis).
+const REST_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const TCP_URL = !REST_URL && process.env.REDIS_URL;
+const REDIS_URL = REST_URL || TCP_URL;
 const REDIS_KEY = 'community:db:v1';
-async function redis(cmd) {
-  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
-  if (!r.ok) throw new Error(`redis ${r.status}`);
-  return (await r.json()).result;
+let tcp; // one client per warm instance
+async function redis([cmd, key, value]) {
+  if (REST_URL) {
+    const r = await fetch(REST_URL, { method: 'POST', headers: { Authorization: `Bearer ${REST_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(value === undefined ? [cmd, key] : [cmd, key, value]) });
+    if (!r.ok) throw new Error(`redis ${r.status}`);
+    return (await r.json()).result;
+  }
+  if (!tcp) {
+    tcp = require('redis').createClient({ url: TCP_URL, socket: { connectTimeout: 5000 } });
+    tcp.on('error', e => console.error('[community] redis', e.message));
+  }
+  if (!tcp.isOpen) await tcp.connect();
+  return cmd === 'GET' ? tcp.get(key) : tcp.set(key, value);
 }
 function seeded() { return { posts: structuredClone(seed.POSTS), cards: structuredClone(seed.CARDS), connections: [] }; }
 function normalize(d) {
