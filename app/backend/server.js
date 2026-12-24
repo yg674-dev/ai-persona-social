@@ -32,14 +32,17 @@ const corsOptions = {
       'http://127.0.0.1:3000',
     ];
 
-    if (allowed.some(o => origin.startsWith(o))) {
+    // any local dev port (static servers, Live Server, etc.)
+    const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+    if (isLocalDev || allowed.some(o => origin.startsWith(o))) {
       callback(null, true);
     } else {
       callback(new Error(`CORS: origin ${origin} not allowed`));
     }
   },
-  methods: ['GET', 'OPTIONS'],
-  allowedHeaders: ['Content-Type'],
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Accept', 'Mcp-Session-Id', 'MCP-Protocol-Version'],
+  exposedHeaders: ['Mcp-Session-Id'],
   optionsSuccessStatus: 200
 };
 
@@ -59,6 +62,14 @@ app.get('/api/health', (req, res) => {
 // ── MCP DISCOVERY ROUTES ──────────────────────────────────────────────────────
 const mcpDiscoveryRouter = require('./routes/mcp-discovery');
 app.use('/api/mcp', mcpDiscoveryRouter);
+
+// ── CARE NAVIGATOR MCP SERVER (Streamable HTTP) ──────────────────────────────
+app.use('/mcp', require('./routes/care-mcp'));
+
+// ── COMMUNITY: boards + buddy cards (REST) and community MCP server ─────────
+const community = require('./routes/community');
+app.use('/api/community', community.rest);
+app.use('/community/mcp', community.mcp);
 
 // ── ERROR HANDLER ─────────────────────────────────────────────────────────────
 // eslint-disable-next-line no-unused-vars
