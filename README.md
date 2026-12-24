@@ -2,7 +2,9 @@
 
 Ask an AI expert first. Then, only if you want to, join people learning the same thing, find a buddy, grow it into a small circle and meet up in public.
 
-**Status:** clickable prototype. It runs locally, it is not launched, and it has no real users. Every person, post and organisation in it is labelled Demo or is synthetic.
+**Live demo:** https://yg674-dev.github.io/ai-persona-social/ (browsing, posting, buddies and circles work without a key; chatting with an AI expert asks for your own Claude or OpenAI key)
+
+**Status:** clickable prototype, not launched, no real users. Every person, post and organisation in it is labelled Demo or is synthetic.
 
 > **📄 Full PRD (v2.1, Chinese + English):** [`docs/prd/AI_Persona_PRD_v2.1.html`](docs/prd/AI_Persona_PRD_v2.1.html)
 >
@@ -269,3 +271,12 @@ python3 -m http.server 8765    # open http://localhost:8765/index.html
 - When the page is served from `localhost`, it talks to the backend at `localhost:3001`.
 - Browsing, posting, buddies and circles work without any API key. Chatting with an AI expert asks you to connect your own Claude or OpenAI key, which stays in your browser and goes only to that provider.
 - Community data lives in `app/backend/data/community-store.json` (gitignored). Delete it and restart the backend to reset to the demo seed.
+
+## Deployment
+
+| Part | Where | Notes |
+| --- | --- | --- |
+| Frontend | GitHub Pages, from `main` at the repo root | `index.html` calls the backend at `ai-persona-social-api.vercel.app` unless served from `localhost`. |
+| Backend | Vercel project `ai-persona-social-api`, root `app/backend` | Deploy with `vercel deploy --prod` from `app/backend`. |
+| Community data | Redis (Vercel Marketplace), connected to the Vercel project | Read from `REDIS_URL`, or `UPSTASH_REDIS_REST_URL`/`TOKEN`. One JSON document under the key `community:db:v1`; delete the key to reset to the demo seed. |
+
