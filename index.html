@@ -7155,7 +7155,7 @@ function mkRenderSidebar() {
     await go(`#/c/${id}/ai`, '#messages');
     state.messages = msgs.map(([role, content]) => ({ role, content }));
     state._cmSuggested = null;
-    document.querySelectorAll('#messages .cm-suggest').forEach(x => x.remove());
+    document.querySelectorAll('#messages .cm-suggest, #messages .mk-suggest').forEach(x => x.remove());
     renderMessages(); sampleChip();
     chat.scrollIntoView({ block: 'start', behavior: 'instant' });
     $('messages').scrollTop = $('messages').scrollHeight;
@@ -7187,7 +7187,7 @@ function mkRenderSidebar() {
   }
   function resetApp() {
     closeOverlays();
-    document.querySelectorAll('.tour-sample, .cm-suggest').forEach(x => x.remove());
+    document.querySelectorAll('.tour-sample, .cm-suggest, .mk-suggest').forEach(x => x.remove());
     state.messages = []; state._cmSuggested = null; state._mkSeen = null; document.querySelectorAll('.mk-suggest').forEach(x => x.remove());
     if (typeof navReset === 'function') navReset();
     $('case-panel')?.classList.remove('open');

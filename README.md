@@ -6,17 +6,19 @@ Ask an AI expert first. Then, only if you want to, join people learning the same
 
 **Status:** clickable prototype, not launched, no real users. Every person, post and organisation in it is labelled Demo or is synthetic.
 
-> **📄 Full PRD (v2.1, Chinese + English):** [`docs/prd/AI_Persona_PRD_v2.1.html`](docs/prd/AI_Persona_PRD_v2.1.html)
+> **📄 Full PRD (v3.1, Chinese + English):** [`docs/prd/AI_Persona_PRD_v3.1.html`](docs/prd/AI_Persona_PRD_v3.1.html), with US market strategy and a section that checks it against this prototype. Earlier versions: [v3.0](docs/prd/AI_Persona_PRD_v3.0.html), [v2.1](docs/prd/AI_Persona_PRD_v2.1.html).
 >
-> One self-contained file with every screenshot and flowchart embedded. GitHub shows HTML as source code, so click **Download raw file** on that page and open it in a browser. It covers: summary, background and metrics, key decisions, the 31-item featurelist with build status, user journeys, annotated screens F1–F8, data contract, error codes, permission model, rollout, open questions, and an evaluation of the V1.1 PRD.
+> One self-contained file with every screenshot embedded and a 双语 / 中文 / English switch. GitHub shows HTML as source code, so click **Download raw file** on that page and open it in a browser. It covers: US market strategy and the TikTok fit, executive summary, **prototype status checked against this repo (§01A)**, eight user journeys, scope, 61 functional requirements, matching and service contracts, knowledge and grants, trust and safety, metrics and unit economics, rollout with 66 tests, open decisions, and annotated prototype screens.
 >
-> This README is the English version of the same PRD.
+> This README is a short English summary. Where they differ, the PRD is the source of truth.
 
 ---
 
 ## 1. Business goal
 
 The goal is **weekly meaningful human connections**, not AI chat volume. AI answers are cheap to copy and easy to churn from. A relationship with a person nearby who is learning the same thing is what brings someone back next week. The bet is that an AI expert is the lowest-friction front door to that relationship: people already ask AI "how do I start street photography?", and right now the conversation ends there.
+
+The first market is the US: a NYC photography pilot for adults. The product does not compete for watch time. It picks up where content discovery (for example TikTok's Local Feed) leaves off and turns curiosity into people, practice and repeat meetups. It works without any TikTok API (PRD §00).
 
 What is **not** the point:
 - Time spent with the AI. The AI is a facilitator, never a friend or companion, and is always labelled.
@@ -47,8 +49,11 @@ Targets are hypotheses for the pilot, not benchmarks. No performance is claimed 
 ## 4. Scope
 
 **In the prototype**
-- 34 AI experts, each with a private knowledge base (RAG with citations).
-- One open community (Photographer). The other 33 show *Opening soon* with a waitlist.
+- 21 AI experts, each with a private knowledge base (cited retrieval in the browser). For a general question the expert asks one or two tappable clarifying questions first.
+- Four communities: Photography, Fitness and Stock Investing are open with demo data; Care Navigator is restricted. The other 17 show a waitlist on Explore, which is grouped by theme.
+- Sign-up (name, birthday kept only as 18+, optional ZIP) and an interest picker, both skippable.
+- Skills and MCP market: search community skills, get MCP servers recommended for the current expert, see price, review status and access before adding; the expert can suggest one in chat. Payments are off.
+- **Guide me**: an 18-step product tour and Emily's 20-step story, run inside the real app in a read-only demo profile.
 - Buddy cards, rule-based matching, double opt-in, 7-day expiry.
 - Circles of 3–6 that grow out of a buddy connection, with a weekly challenge and an AI facilitator.
 - Together: public-place meetups proposed, voted and confirmed inside a circle.
@@ -58,7 +63,7 @@ Targets are hypotheses for the pilot, not benchmarks. No performance is claimed 
 **Non-goals and things deliberately removed**
 - AI companion or virtual-friend positioning.
 - AI auto-replying to every post. It replies only when someone taps **Ask AI**.
-- Opening 34 empty communities, showing "0 members", or faking activity.
+- Opening every community at once, showing "0 members", or faking activity.
 - Open DMs and contacting people from member lists. Contact needs both sides to say hi.
 - Public events boards and strangers meeting directly. Meetups only happen inside a circle, in public places.
 - A public health board and stranger companion matching. Removed from the product and purged from storage.
@@ -83,7 +88,7 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 
 1. Ask AI Photographer a question. Browsing is free; only chatting needs a connected Claude or OpenAI key.
 2. The AI answers in full first, citing the knowledge base when it is on.
-3. "Want company?" appears only when the user talks about doing it with others. Dismissing it keeps the chat private.
+3. The "Find people to shoot with?" card appears only when the user talks about doing it with others. Dismissing it keeps the chat private.
 4. The AI drafts a buddy card (interests, level, time, ZIP) without copying chat text. The user edits and publishes it. It expires in 7 days unless renewed.
 5. The server filters, ranks and returns matches with reasons and misses.
 6. Both sides tap **Say hi** to connect. The suggested first message proposes meeting in public.
@@ -122,8 +127,11 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 
 ![AI expert chat: Photographer persona with a full answer, citations from the user's knowledge base, and a dismissible Want company card under the answer](docs/screens/f4-ai-expert-chat.jpg)
 
-- 34 experts. Entering an expert never asks for a key; the connect prompt appears only on send.
-- The "Want company?" card appears only after a full answer and only on a social cue.
+- 21 experts. Entering an expert never asks for a key; the connect prompt appears only on send.
+- Clarify first: for a general question the expert asks at most two questions, once, with tappable options, then answers. A specific question gets a direct answer. Never used in Care.
+
+![Clarify-first answer: the AI Photographer asks what Emily wants to shoot and whether she has a tripod, each with tappable options](docs/screens/v31-clarify.jpg)
+- The "Find people to shoot with?" card appears only after a full answer and only on a social cue.
 
 ## F5 · Care Navigator (health, downgraded)
 
@@ -184,6 +192,41 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 - Communities that are not open show *Opening soon*, **Join the waitlist** and **Ask {expert} now**. The Discussions, Find a buddy and Join controls are hidden, so there is one primary action.
 - The server refuses posts and cards there with `BOARD_NOT_OPEN`.
 
+## F11 · Sign-up and interests
+
+![Sign-up: display name, birthday with a note that only 18+ is kept, and an optional ZIP that others never see](docs/screens/v31-onboarding.jpg)
+
+- First visit only, always skippable. Birthday is checked for 18+ and then discarded; others see a city, never the ZIP.
+- Step two picks interests, which seed For You and the sidebar.
+
+## F12 · Explore by theme
+
+![Explore: open communities first, then sections for Fitness, Hobbies, Career and more, each with poster cards and a waitlist button](docs/screens/v31-explore.jpg)
+
+- Open now first, then one colour-coded section per theme with hashtags on each card.
+- Open communities get **Join**; the rest get **Notify me**, no empty boards.
+
+## F13 · Skills and MCP market
+
+![Skills page: a large search box, popular hashtags and skill cards with price, creator, reviewed version and what each can and cannot access](docs/screens/v31-skills.jpg)
+
+![MCP page: servers recommended for Photography, with a listing still in review shown but not addable](docs/screens/v31-mcp.jpg)
+
+![In-chat suggestion: after an answer about blue hour, a card offers the reviewed Golden hour and weather server for $2 a month](docs/screens/v31-suggest.jpg)
+
+- Sidebar tabs in order: **Knowledge** (your own library) → **Skills** (search) → **MCP** (recommended).
+- A skill changes how the expert answers; an MCP server lets it call live data. Every card shows price, creator, the reviewed version, and what it can and cannot access.
+- A new version is re-reviewed; listings in review cannot be added or suggested.
+- After a real answer the expert may suggest one matching listing, once per session, with **Not now**.
+- Creators keep 80% (hypothesis). Payments are off, so paid listings start as a trial.
+
+## F14 · Guide me walkthrough
+
+![Guide me: the coach panel docked lower left with the product tour's first step, the highlight on the page behind it](docs/screens/v31-guide.jpg)
+
+- Runs inside the real app: an 18-step product tour, then Emily's 20-step story across all five journeys.
+- Uses a read-only demo profile and restores the visitor's own state on exit. The panel stays lower left; the highlight follows the target.
+
 ## Data contract
 
 | Object | Key fields | Notes |
@@ -225,7 +268,7 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 
 | Phase | Scope | Exit criteria |
 | --- | --- | --- |
-| 0 · Prototype (now) | Everything above, run locally with demo data | Done |
+| 0 · Prototype (now) | Everything above, deployed as a demo with demo data | Done |
 | 1 · Usability | ≥ 8 sessions: ask → card → match → circle; Care invite | ≥ 7/8 can say what they shared; nobody mistakes AI for a person |
 | 2 · Concierge pilot | NYC photo beginners, 4 hand-run circles, 4 weeks | Connections and repeat meetups logged; every unmatched person interviewed |
 | 3 · Closed beta | 60–100 vetted adults; sign-in, 18+ verification, appeals and moderation queue | Metrics near targets; no open severe incidents; red team passed |
@@ -240,6 +283,9 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 4. Matching weights: the V1.1 spec had format 15 / reliability 5; the prototype uses language 10. Which is the experiment baseline?
 5. Where do the first NYC users come from?
 6. Who reviews the legal role of verified companion services (HIPAA, FTC Health Breach Notification Rule, state law)?
+7. The prototype opens three demo communities, but the pilot plans photography only. Keep the other two as labelled demos?
+8. Local city selection, saved links and creator challenges are P0 in the PRD but not in the prototype. Build light demos or keep them spec-only?
+9. A 20% market split vs a 15% experience take rate: which gets validated first?
 
 ## What's in this repo
 
@@ -253,7 +299,7 @@ The principle in Flow A: **safety is a filter, not a weight.** Hard filters (sam
 | `app/backend/data/community-seed.js` | Demo boards, posts and buddy cards (all labelled Demo). |
 | `app/backend/data/care-compare-subset.json` | Public CMS clinician subset used by Care Navigator. Rebuild with `scripts/build_care_compare_subset.py`. |
 | `app/js/`, `app/index.html` | Earlier modular refactor (personas, providers, clarification engine). |
-| `docs/prd/` | PRD v2.1 as a self-contained HTML file. |
+| `docs/prd/` | PRD v3.1 (main), plus v3.0 and v2.1 for history, as self-contained HTML files. |
 | `docs/journey/`, `docs/screens/` | Flowcharts and screenshots used above. |
 
 ## Running locally
