@@ -42,10 +42,12 @@ async function redis([cmd, key, value]) {
   if (!tcp.isOpen) await tcp.connect();
   return cmd === 'GET' ? tcp.get(key) : tcp.set(key, value);
 }
-function seeded() { return { posts: structuredClone(seed.POSTS), cards: structuredClone(seed.CARDS), connections: [] }; }
+function seeded() { return { posts: structuredClone(seed.POSTS), cards: structuredClone(seed.CARDS), connections: structuredClone(seed.CONNECTIONS || []), circles: structuredClone(seed.CIRCLES || []) }; }
 function normalize(d) {
   d.blocks ||= []; d.reports ||= []; d.circles ||= [];
   for (const c of d.cards) c.expires_at ||= new Date(new Date(c.created_at).getTime() + CARD_TTL).toISOString();
+  // demo profiles keep the prototype populated: their cards renew on load (real cards still expire after 7 days)
+  for (const c of d.cards) if (c.owner?.demo && c.status === 'active') c.expires_at = new Date(Date.now() + CARD_TTL).toISOString();
   const restricted = new Set(Object.values(seed.BOARDS).filter(b => b.restricted).map(b => b.id));
   const before = d.posts.length + d.cards.length;
   d.posts = d.posts.filter(p => !restricted.has(p.board));
@@ -128,9 +130,9 @@ function hot(p) {
 }
 function postSummary(p, viewer) {
   return {
-    id: p.id, board: p.board, author: p.author, created_at: p.created_at, title: p.title, flair: p.flair, image: p.image || null,
+    id: p.id, board: p.board, author: p.author, created_at: p.created_at, title: p.title, flair: p.flair, image: p.image || null, place: p.place || null, exif: p.exif || null,
     snippet: p.body.slice(0, 220), score: postScore(p), my_vote: viewer ? (p.votes?.[viewer] || 0) : 0,
-    comment_count: p.comments.length, ai_answered: p.comments.some(c => c.author?.ai), flagged: !!p.flagged,
+    exploring: p.exploring || 0, comment_count: p.comments.length, ai_answered: p.comments.some(c => c.author?.ai), flagged: !!p.flagged,
   };
 }
 async function withGeo(card) {
@@ -221,6 +223,14 @@ function searchThreads({ board, query, limit = 5 }) {
 const rest = express.Router();
 rest.use(storeMiddleware);
 rest.use(express.json({ limit: '64kb' }));
+// The guided walkthrough runs as the demo profile Emily, shared by every visitor; keep her data read-only.
+const WALKTHROUGH_IDS = new Set(['demo-emily']);
+rest.use((req, res, next) => {
+  if (req.method !== 'POST' || !req.body) return next();
+  const b = req.body, ids = [b.owner_id, b.member_id, b.by, b.owner?.id, b.author?.id, b.member?.id];
+  if (ids.some(x => WALKTHROUGH_IDS.has(x))) return res.status(403).json({ error: 'WALKTHROUGH_READ_ONLY', message: 'This is the guided walkthrough, so changes are turned off. Exit it to use your own profile.' });
+  next();
+});
 
 // Cross-board feed for the home "For You" stream. Personal ranking happens in the
 // browser (joined communities, chat history), so the server stays stateless.
@@ -439,6 +449,8 @@ rest.post('/reports', (req, res) => {
 const CIRCLE_MIN = 3, CIRCLE_MAX = 6;
 const CHALLENGES = {
   photographer: ['Shoot one ordinary moment in golden hour. Share one frame and one thing you would change.', 'Ask a stranger for a portrait (ask first, always). Share your favourite and how you asked.', 'One long exposure at night, tripod or a steady wall. Share your settings.', 'Same street, three times of day. Post the set.'],
+  fitness: ['Train together once this week and film one set for form feedback.', 'Pick one lift and add a small amount of weight by Friday.', 'Try one new exercise together and share how it felt.'],
+  'stock-investing': ['Each pick one company and share its revenue growth and margin.', 'Read one chapter of the club book and bring one question.', 'Explain one term (P/E, expense ratio, free cash flow) to the group in your own words.'],
   _: ['Share one thing you learned this week.', 'Pick a small goal together and check in on Friday.', 'Share a resource that helped you, and why.'],
 };
 const memberView = m => ({ id: m.id, name: m.name, hue: m.hue, demo: !!m.demo, role: m.role, status: m.status });
@@ -497,6 +509,34 @@ rest.post('/circles', (req, res) => {
   facilitator(c, `Welcome, ${c.members.map(m => m.name.split(' ')[0]).join(' and ')}. I'm the AI facilitator, not a member. Invite 1 to 4 more people; the circle starts at ${CIRCLE_MIN}. I'll post the weekly challenge then. Mute me any time.`);
   d.circles.push(c); save();
   res.status(201).json(circleView(c, owner.id));
+});
+// Open circles a newcomer can ask to join: on the boards they follow, not full, closest first.
+rest.get('/circles/discover', async (req, res) => {
+  const viewer = clean(req.query.viewer, 64), boards = new Set(String(req.query.boards || '').split(',').filter(Boolean));
+  const origin = /^\d{5}$/.test(req.query.zip || '') ? await geocodeZip(req.query.zip) : null;
+  const list = load().circles.filter(c => c.open && (!boards.size || boards.has(c.board)) && !blocked(getBoard(c.board))
+    && !c.members.some(m => m.id === viewer && ['active', 'invited'].includes(m.status))
+    && c.members.filter(m => m.status === 'active').length < CIRCLE_MAX);
+  const out = await Promise.all(list.map(async c => {
+    const g = c.zip ? await geocodeZip(c.zip) : null;
+    return { ...circleSummary(c), area: g ? `${g.city}, ${g.state}` : null, miles: origin && g ? Math.round(require('../lib/buddy-match').milesBetween(origin, g) * 10) / 10 : null, spots: CIRCLE_MAX - c.members.filter(m => m.status === 'active').length };
+  }));
+  out.sort((a, b) => (a.miles ?? 1e9) - (b.miles ?? 1e9) || b.week - a.week);
+  res.json({ circles: out.slice(0, 6) });
+});
+// Ask to join an open circle. Demo organizers accept automatically (labelled), so the flow can be shown.
+rest.post('/circles/:id/join', (req, res) => {
+  const me = cleanAuthor(req.body.member); if (!me || me.ai) return res.status(400).json({ error: 'member_required' });
+  const c = load().circles.find(x => x.id === req.params.id);
+  if (!c || !c.open) return res.status(404).json({ error: 'not_found' });
+  if (blockedPair(me.id, c.members.find(m => m.role === 'organizer')?.id)) return res.status(403).json({ error: 'BLOCKED' });
+  if (c.members.filter(m => m.status === 'active').length >= CIRCLE_MAX) return res.status(409).json({ error: 'CIRCLE_FULL', message: `Circles are capped at ${CIRCLE_MAX}.` });
+  const org = c.members.find(m => m.role === 'organizer' && m.status === 'active');
+  if (!org?.demo) return res.status(409).json({ error: 'REQUEST_SENT', message: 'Request sent to the organizer.' });
+  c.members = c.members.filter(m => m.id !== me.id).concat({ ...me, role: 'member', status: 'active' });
+  systemNote(c, `${me.name.split(' ')[0]} joined · demo organizer accepted automatically`);
+  facilitator(c, `Welcome, ${me.name.split(' ')[0]}. This week: ${challengeText(c)}`);
+  save(); res.json(circleView(c, me.id));
 });
 rest.get('/circles/:id', (req, res) => { const v = clean(req.query.viewer, 64); const c = circleFor(req, res, v); if (c) res.json(circleView(c, v)); });
 // Invite candidates: people near the viewer's own card on this board, ranked by the same engine.
